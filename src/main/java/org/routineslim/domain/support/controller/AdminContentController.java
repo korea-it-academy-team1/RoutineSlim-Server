@@ -30,6 +30,16 @@ public class AdminContentController {
         return ResponseEntity.ok(supportContentService.getContentsForAdmin(memberId, parseKind(kind)));
     }
 
+    // 1건 (비공개 포함, 수정 화면용). 예) GET /api/v1/admin/content/notice/1
+    @GetMapping("/{id}")
+    public ResponseEntity<SupportContentDTO> getContent(
+            @RequestHeader("X-Member-Id") UUID memberId,
+            @PathVariable("kind") String kind,
+            @PathVariable("id") Long id
+    ) {
+        return ResponseEntity.ok(supportContentService.getContentForAdmin(memberId, parseKind(kind), id));
+    }
+
     // 작성 → 201. 예) POST /api/v1/admin/content/notice  {"title":"...","category":"이용 안내","content":"...","published":true}
     @PostMapping
     public ResponseEntity<SupportContentDTO> createContent(

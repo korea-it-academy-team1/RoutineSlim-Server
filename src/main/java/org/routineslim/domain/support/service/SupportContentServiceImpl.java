@@ -58,6 +58,14 @@ public class SupportContentServiceImpl implements SupportContentService {
                 .toList();
     }
 
+    // 관리자: 1건 (비공개 포함)
+    @Override
+    @Transactional(readOnly = true)
+    public SupportContentDTO getContentForAdmin(UUID memberId, ContentKind kind, Long contentId) {
+        adminChecker.requireAdmin(memberId);
+        return toDTO(findContent(kind, contentId));
+    }
+
     // 관리자: 작성
     @Override
     public SupportContentDTO createContent(UUID memberId, ContentKind kind, SupportContentRequestDTO request) {

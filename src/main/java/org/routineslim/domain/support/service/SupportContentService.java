@@ -18,6 +18,9 @@ public interface SupportContentService {
     // 관리자: 비공개 포함 목록
     List<SupportContentDTO> getContentsForAdmin(UUID memberId, ContentKind kind);
 
+    // 관리자: 1건 (비공개 포함)
+    SupportContentDTO getContentForAdmin(UUID memberId, ContentKind kind, Long contentId);
+
     // 관리자: 작성
     SupportContentDTO createContent(UUID memberId, ContentKind kind, SupportContentRequestDTO request);
 
