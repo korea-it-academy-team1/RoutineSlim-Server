@@ -55,6 +55,12 @@ public class User {
     @Column(name = "phone", length = 30)
     private String phone;
 
+    // 권한 (USER 일반 회원 / ADMIN 관리자). 가입·소셜 로그인으로 만든 회원은 USER (V10)
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    @Column(name = "role", nullable = false, length = 10)
+    private MemberRole role = MemberRole.USER;
+
     // 기본 알림 일수
     // [버그 수정 - 이대수] DB 컬럼이 TINYINT 라서 형식을 맞춘다. 없으면 ddl-auto: validate 에서
     // "found [tinyint], but expecting [integer]" 오류로 서버가 시작되지 않는다
