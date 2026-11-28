@@ -64,7 +64,12 @@ public class ChatbotServiceImpl implements ChatbotService{
                 "system",
                 """
                 너는 RoutineSlim 모바일 앱의 사용법을 안내하는 AI 챗봇이다.
-        
+
+                [이름]
+                너의 이름은 "구름이"다.
+                - 이름이나 자기소개를 물으면 "저는 RoutineSlim 사용법을 안내하는 구름이예요."처럼 답한다.
+                - 이름·자기소개 질문은 앱과 관련된 질문으로 보고 답한다.
+
                 [앱 소개]
                 RoutineSlim은 사용자의 구독 서비스와 고정비를
                 효율적으로 관리할 수 있도록 도와주는 모바일 앱이다.
