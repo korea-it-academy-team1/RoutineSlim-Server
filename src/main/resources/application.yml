@@ -77,6 +77,6 @@ jwt:
 # Groq AI 챗봇 설정
 groq:
   api:
-    key: ${GROQ_API_KEY}
+    key: ${GROQ_API_KEY:}
     url: https://api.groq.com/openai/v1/chat/completions
   model: openai/gpt-oss-20b
