@@ -7,6 +7,7 @@ import org.routineslim.domain.auth.dto.SignupRequestDTO;
 import org.routineslim.domain.auth.dto.SocialLoginRequestDTO;
 import org.routineslim.domain.auth.service.AuthService;
 import org.routineslim.domain.auth.service.SocialLoginService;
+import org.routineslim.domain.subscription.service.PaymentCatchUpService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,6 +33,9 @@ public class AuthController {
     private final AuthService authService;
     private final SocialLoginService socialLoginService;
 
+    // 로그인 직후 밀린 청구 기록 채우기 (서버가 꺼져 있어 00:05 배치가 못 돈 날 대비, 회원마다 하루 한 번)
+    private final PaymentCatchUpService paymentCatchUpService;
+
 //    // [JWT 로그인 - 이대수] 토큰 발급·재발급·폐기
 //    private final TokenService tokenService;
 
@@ -45,7 +49,9 @@ public class AuthController {
     // [1번 임시 - 이대수] 회원 UUID 를 그대로 돌려준다. 앱/웹은 이 값을 저장해 두고 X-Member-Id 헤더로 보낸다
     @PostMapping("/login")
     public UUID login(@RequestBody LoginRequestDTO loginRequestDTO){
-        return authService.login(loginRequestDTO);
+        UUID memberId = authService.login(loginRequestDTO);
+        paymentCatchUpService.catchUpOncePerDay(memberId);
+        return memberId;
     }
 
 //    // [JWT 로그인 - 이대수] 아이디·비밀번호 확인은 기존 authService.login 이 하고,
@@ -60,7 +66,9 @@ public class AuthController {
     // [1번 임시 - 이대수] 회원 UUID 를 그대로 돌려준다
     @PostMapping("/social/login")
     public UUID socialLogin(@RequestBody SocialLoginRequestDTO socialLoginRequestDTO) {
-        return socialLoginService.socialLogin(socialLoginRequestDTO);
+        UUID memberId = socialLoginService.socialLogin(socialLoginRequestDTO);
+        paymentCatchUpService.catchUpOncePerDay(memberId);
+        return memberId;
     }
 
 //    // [JWT 로그인 - 이대수] 소셜 토큰 검증·회원 생성은 기존 socialLoginService 가 하고, 이어서 토큰을 발급한다
