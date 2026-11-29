@@ -25,6 +25,10 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, UUID
     List<Subscription> findByStatusInAndNextBillingDateLessThanEqualAndDeletedAtIsNull(
             Collection<SubscriptionStatus> statuses, LocalDate date);
 
+    /** 한 회원의 결제일이 지난(오늘 포함) 구독. 로그인·앱 실행 때 밀린 청구 기록을 채울 때 쓴다 */
+    List<Subscription> findByMemberIdAndStatusInAndNextBillingDateLessThanEqualAndDeletedAtIsNull(
+            UUID memberId, Collection<SubscriptionStatus> statuses, LocalDate date);
+
     // ---------------------------------------------------------------------
     // 다른 도메인 테이블 존재 확인.
     // member·category·preset·card 엔티티가 아직 없어서 네이티브 쿼리로 확인한다.
