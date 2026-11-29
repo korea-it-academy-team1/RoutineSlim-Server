@@ -1,0 +1,13 @@
+### 해지 절약 리포트 호출 예시 (IntelliJ HTTP Client: 왼쪽 ▶ 버튼으로 실행)
+# 구독을 해지(PATCH /api/v1/subscriptions/{id}/status {"status":"CANCELED"})해 두면 숫자가 나온다.
+
+@host = http://localhost:8080
+@memberId = 01890a5d-ac96-774b-bcce-b302099a8057
+
+### 이번 달
+GET {{host}}/api/v1/reports/savings
+X-Member-Id: {{memberId}}
+
+### 다른 달 (yyyy-MM, 미래 달은 400)
+GET {{host}}/api/v1/reports/savings?month=2026-10
+X-Member-Id: {{memberId}}
