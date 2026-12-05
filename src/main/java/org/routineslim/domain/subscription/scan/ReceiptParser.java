@@ -42,7 +42,19 @@ public final class ReceiptParser {
                 .filter(s -> !s.isEmpty())
                 .toList();
 
-        ParsedReceipt parsed = new ParsedReceipt(storeName, itemNames, amount(result, items), paidDate(result));
+        // [영수증 품목 구분 - 권기쁨] 품목별 이름·금액. 구독이 아닌 품목(예: 바나나)을 앱이 골라낼 수 있게 한다
+        List<ParsedReceipt.Item> parsedItems = new ArrayList<>();
+        for (ClovaReceiptResponse.Item item : items) {
+            String name = item.name() == null ? null : item.name().bestValue();
+            if (name == null || name.isBlank()) {
+                continue;
+            }
+            Integer price = item.price() == null ? null : parseAmount(item.price().price());
+            parsedItems.add(new ParsedReceipt.Item(name.strip(), price));
+        }
+
+        ParsedReceipt parsed = new ParsedReceipt(
+                storeName, itemNames, amount(result, items), paidDate(result), List.copyOf(parsedItems));
         return parsed.isEmpty() ? Optional.empty() : Optional.of(parsed);
     }
 

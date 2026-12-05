@@ -3,6 +3,7 @@ package org.routineslim.domain.subscription.service;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -63,8 +64,39 @@ public class ReceiptScanService {
                 .orElseThrow(() -> new ResponseStatusException(UNPROCESSABLE,
                         "영수증 내용을 읽지 못했어요. 더 선명한 이미지로 다시 시도하거나 직접 입력해 주세요."));
 
-        Optional<PresetCandidate> preset =
-                PresetMatcher.match(subscriptionRepository.findActivePresetCandidates(), receipt.matchTexts());
+        List<PresetCandidate> presets = subscriptionRepository.findActivePresetCandidates();
+        Optional<PresetCandidate> preset = PresetMatcher.match(presets, receipt.matchTexts());
+
+        // [영수증 품목 구분 - 권기쁨] 품목마다 구독 서비스인지 본다
+        List<SubscriptionScanResponse.ScanItem> items = receipt.items().stream()
+                .map(item -> {
+                    Optional<PresetCandidate> matched = PresetMatcher.matchText(presets, item.name());
+                    return new SubscriptionScanResponse.ScanItem(
+                            item.name(),
+                            item.price(),
+                            matched.isPresent(),
+                            matched.map(PresetCandidate::getPresetId).orElse(null),
+                            matched.map(PresetCandidate::getServiceName).orElse(null),
+                            matched.map(PresetCandidate::getCategoryId).orElse(null));
+                })
+                .toList();
+
+        // 여러 품목 중 구독 품목이 있으면 합계 대신 그 품목의 이름·금액으로 초안을 만든다
+        // (예: 넷플릭스 17,000원 + 바나나 3,000원 → 넷플릭스 17,000원)
+        Integer amount = receipt.amount();
+        if (items.size() > 1) {
+            Optional<SubscriptionScanResponse.ScanItem> firstSubscription =
+                    items.stream().filter(SubscriptionScanResponse.ScanItem::subscription).findFirst();
+            if (firstSubscription.isPresent()) {
+                SubscriptionScanResponse.ScanItem chosen = firstSubscription.get();
+                preset = presets.stream()
+                        .filter(p -> p.getPresetId().equals(chosen.presetId()))
+                        .findFirst();
+                if (chosen.price() != null) {
+                    amount = chosen.price();
+                }
+            }
+        }
 
         LocalDate startDate = receipt.paidDate();
         LocalDate nextBillingDate = startDate == null ? null
@@ -76,12 +108,13 @@ public class ReceiptScanService {
                 preset.map(PresetCandidate::getServiceName).orElse(receipt.storeName()),
                 preset.map(PresetCandidate::getPresetId).orElse(null),
                 preset.map(PresetCandidate::getCategoryId).orElse(null),
-                receipt.amount(),
+                amount,
                 BillingCycle.MONTHLY,
                 startDate,
                 nextBillingDate,
                 preset.isPresent(),
-                new SubscriptionScanResponse.Recognized(receipt.storeName(), receipt.itemNames())
+                new SubscriptionScanResponse.Recognized(receipt.storeName(), receipt.itemNames()),
+                items
         );
     }
 
