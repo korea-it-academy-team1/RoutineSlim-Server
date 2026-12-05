@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 @RequiredArgsConstructor
 @Service
@@ -24,13 +25,49 @@ public class AuthServiceImpl implements AuthService{
     private final PasswordEncoder  passwordEncoder;
     private final SocialAccountRepository socialAccountRepository;
 
+    // [회원가입 필수값 - 권기쁨] 앱 signupForm.ts 와 같은 규칙
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+    // 하이픈을 빼고 숫자 10~11자리 (예: 010-1234-5678, 01012345678)
+    private static final Pattern PHONE_PATTERN = Pattern.compile("^(?=(?:\\D*\\d){10,11}\\D*$)[0-9-]+$");
+
+    private static String trimToNull(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
     // 회원가입
     @Override
     public UUID signup(SignupRequestDTO signupRequestDTO) {
 
+        // [회원가입 필수값 - 권기쁨] 이메일·전화번호는 아이디·비밀번호 찾기에 쓰므로 필수
+        String email = trimToNull(signupRequestDTO.getEmail());
+        String phone = trimToNull(signupRequestDTO.getPhone());
+        if (email == null || phone == null) {
+            throw new IllegalArgumentException("이메일과 전화번호를 입력해 주세요.");
+        }
+        if (!EMAIL_PATTERN.matcher(email).matches() || email.length() > 255) {
+            throw new IllegalArgumentException("이메일 형식을 확인해 주세요.");
+        }
+        if (!PHONE_PATTERN.matcher(phone).matches()) {
+            throw new IllegalArgumentException("전화번호는 숫자와 - 로 10~11자리를 입력해 주세요.");
+        }
+        // 010-1234-5678 과 01012345678 을 같은 번호로 보도록 숫자만 남긴다
+        phone = phone.replace("-", "");
+
         // 아이디 중복 확인
         if (userRepository.existsByMemberName(signupRequestDTO.getMemberName())) {
             throw new IllegalArgumentException("이미 사용 중인 아이디입니다.");
+        }
+
+        // 이메일 중복 확인 (DB UNIQUE 라 그대로 저장하면 500 이 난다)
+        if (userRepository.existsByEmail(email)) {
+            throw new IllegalArgumentException("이미 가입된 이메일입니다.");
+        }
+
+        // 전화번호 중복 확인 (이메일·전화번호 모두 1계정)
+        if (userRepository.existsByPhone(phone)) {
+            throw new IllegalArgumentException("이미 가입된 전화번호입니다.");
         }
 
         // 비밀번호 해시처리
@@ -43,8 +80,8 @@ public class AuthServiceImpl implements AuthService{
                 .memberName(signupRequestDTO.getMemberName())
                 .memberPassword(encodedPassword)
                 .name(signupRequestDTO.getName())
-                .email(signupRequestDTO.getEmail())
-                .phone(signupRequestDTO.getPhone())
+                .email(email)
+                .phone(phone)
                 .build();
 
         // 회원 저장
