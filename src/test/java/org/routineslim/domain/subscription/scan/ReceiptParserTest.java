@@ -46,6 +46,21 @@ class ReceiptParserTest {
     }
 
     @Test
+    void 품목별_이름과_금액을_꺼낸다() {
+        ParsedReceipt parsed = ReceiptParser.parse(image(field("동네마트"),
+                List.of(new Item(field("넷플릭스 프리미엄"), new ItemPrice(field("17,000"), null)),
+                        new Item(field("바나나"), new ItemPrice(field("3,000"), null)),
+                        new Item(field("우유"), null)),
+                new ClovaReceiptResponse.TotalPrice(field("20,000"), null), null)).orElseThrow();
+
+        assertEquals(20000, parsed.amount());
+        assertEquals(List.of(
+                new ParsedReceipt.Item("넷플릭스 프리미엄", 17000),
+                new ParsedReceipt.Item("바나나", 3000),
+                new ParsedReceipt.Item("우유", null)), parsed.items());
+    }
+
+    @Test
     void 소수점_금액과_두자리_연도를_처리한다() {
         ParsedReceipt parsed = ReceiptParser.parse(image(field("Spotify"), List.of(),
                 new ClovaReceiptResponse.TotalPrice(field("10900.00"), null), date("26", "1", "5"))).orElseThrow();

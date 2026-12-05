@@ -36,26 +36,32 @@ public final class PresetMatcher {
 
     public static Optional<PresetCandidate> match(List<PresetCandidate> presets, List<String> receiptTexts) {
         for (String text : receiptTexts) {
-            String normalizedText = normalize(text);
-            if (normalizedText.isEmpty()) {
-                continue;
-            }
-            PresetCandidate best = null;
-            int bestLength = 0;
-            for (PresetCandidate preset : presets) {
-                for (String keyword : keywords(preset)) {
-                    if (keyword.length() >= MIN_KEYWORD_LENGTH && keyword.length() > bestLength
-                            && normalizedText.contains(keyword)) {
-                        best = preset;
-                        bestLength = keyword.length();
-                    }
-                }
-            }
-            if (best != null) {
-                return Optional.of(best); // 상호명에서 맞으면 품목은 보지 않는다
+            Optional<PresetCandidate> found = matchText(presets, text);
+            if (found.isPresent()) {
+                return found; // 상호명에서 맞으면 품목은 보지 않는다
             }
         }
         return Optional.empty();
+    }
+
+    /** [영수증 품목 구분 - 권기쁨] 글자 하나(품목 이름 등)만 프리셋과 맞춰 본다 */
+    public static Optional<PresetCandidate> matchText(List<PresetCandidate> presets, String text) {
+        String normalizedText = normalize(text);
+        if (normalizedText.isEmpty()) {
+            return Optional.empty();
+        }
+        PresetCandidate best = null;
+        int bestLength = 0;
+        for (PresetCandidate preset : presets) {
+            for (String keyword : keywords(preset)) {
+                if (keyword.length() >= MIN_KEYWORD_LENGTH && keyword.length() > bestLength
+                        && normalizedText.contains(keyword)) {
+                    best = preset;
+                    bestLength = keyword.length();
+                }
+            }
+        }
+        return Optional.ofNullable(best);
     }
 
     /** 소문자로 바꾸고 영문·숫자·한글만 남긴다 ("NETFLIX.COM" → "netflixcom", "디즈니+" → "디즈니") */
