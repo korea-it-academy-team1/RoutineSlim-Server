@@ -36,6 +36,8 @@ import java.util.stream.Collectors;
 public class CommunityServiceImpl implements CommunityService {
 
     private static final int MAX_PAGE_SIZE = 50;
+    // [커뮤니티 검색 - 권기쁨] 검색어 최대 길이
+    private static final int MAX_KEYWORD_LENGTH = 50;
     private static final int MAX_TITLE_LENGTH = 200;
     private static final int MAX_CONTENT_LENGTH = 5000;
     private static final int MAX_COMMENT_LENGTH = 1000;
@@ -60,7 +62,7 @@ public class CommunityServiceImpl implements CommunityService {
     // 게시글 목록 (board 가 null 이면 전체, 최신순)
     @Override
     @Transactional(readOnly = true)
-    public List<PostDTO> getPosts(UUID memberId, String board, String scope, int page, int size) {
+    public List<PostDTO> getPosts(UUID memberId, String board, String scope, String keyword, int page, int size) {
 
         // 페이지 확인
         if (page < 0) {
@@ -71,8 +73,20 @@ public class CommunityServiceImpl implements CommunityService {
         }
         PageRequest pageRequest = PageRequest.of(page, size);
 
+        // [커뮤니티 검색 - 권기쁨] 검색어 확인
+        String trimmedKeyword = keyword == null ? "" : keyword.strip();
+        if (trimmedKeyword.length() > MAX_KEYWORD_LENGTH) {
+            throw new IllegalArgumentException("검색어는 " + MAX_KEYWORD_LENGTH + "자 이하로 입력해 주세요.");
+        }
+
         List<Post> posts;
-        if (scope != null && !scope.isBlank()) {
+        if (!trimmedKeyword.isEmpty()) {
+            if (scope != null && !scope.isBlank()) {
+                throw new IllegalArgumentException("검색은 scope 와 함께 쓸 수 없습니다.");
+            }
+            PostBoard searchBoard = (board == null || board.isBlank()) ? null : parseBoard(board);
+            posts = postRepository.search(searchBoard, likePattern(trimmedKeyword), pageRequest);
+        } else if (scope != null && !scope.isBlank()) {
             // 마이 > 커뮤니티 활동
             posts = switch (scope.trim()) {
                 case "MINE" -> postRepository.findByMemberIdOrderByCreatedAtDescPostIdDesc(memberId, pageRequest);
@@ -88,6 +102,15 @@ public class CommunityServiceImpl implements CommunityService {
         }
 
         return toDTOs(posts, memberId);
+    }
+
+    // 검색어 → LIKE 패턴. 소문자로 바꾸고, LIKE 특수문자(% _)와 escape 문자(\)는 글자 그대로 찾도록 \ 를 붙인다
+    static String likePattern(String keyword) {
+        String escaped = keyword.toLowerCase(Locale.ROOT)
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+        return "%" + escaped + "%";
     }
 
     // 게시글 상세

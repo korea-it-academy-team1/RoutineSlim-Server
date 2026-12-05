@@ -29,15 +29,17 @@ public class CommunityController {
     // 게시글 목록 (최신순)
     // 예) GET /api/v1/community/posts?board=PARTY&page=0&size=20   (board 를 빼면 전체)
     // 마이 > 커뮤니티 활동: ?scope=MINE (내가 쓴 글) / COMMENTED (댓글 단 글) / JOINED (참여 요청·참여 중인 파티)
+    // [커뮤니티 검색 - 권기쁨] ?keyword=넷플 → 제목·내용·서비스 이름에 '넷플' 이 들어간 글 (board 와 함께 쓸 수 있음)
     @GetMapping
     public ResponseEntity<List<PostDTO>> getPosts(
             @RequestHeader("X-Member-Id") UUID memberId,
             @RequestParam(value = "board", required = false) String board,
             @RequestParam(value = "scope", required = false) String scope,
+            @RequestParam(value = "keyword", required = false) String keyword,
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "20") int size
     ) {
-        return ResponseEntity.ok(communityService.getPosts(memberId, board, scope, page, size));
+        return ResponseEntity.ok(communityService.getPosts(memberId, board, scope, keyword, page, size));
     }
 
     // 게시글 상세
