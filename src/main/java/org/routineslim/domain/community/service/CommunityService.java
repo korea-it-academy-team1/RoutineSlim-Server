@@ -14,7 +14,8 @@ public interface CommunityService {
 
     // 게시글 목록 (board 가 null 이면 전체, 최신순)
     // scope: null 전체 / MINE 내가 쓴 글 / COMMENTED 댓글 단 글 / JOINED 참여(요청)한 파티. scope 가 있으면 board 는 무시
-    List<PostDTO> getPosts(UUID memberId, String board, String scope, int page, int size);
+    // keyword 가 있으면 제목·내용·서비스 이름으로 검색 (board 와 함께 쓸 수 있고, scope 와는 같이 못 쓴다)
+    List<PostDTO> getPosts(UUID memberId, String board, String scope, String keyword, int page, int size);
 
     // 게시글 상세
     PostDTO getPost(UUID memberId, Long postId);

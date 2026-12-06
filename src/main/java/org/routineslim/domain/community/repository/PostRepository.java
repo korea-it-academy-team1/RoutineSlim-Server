@@ -37,6 +37,15 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                             @Param("statuses") Collection<PartyMemberStatus> statuses,
                             Pageable pageable);
 
+    // [커뮤니티 검색 - 권기쁨] 제목·내용·서비스 이름에 검색어가 들어간 게시글 (최신순, board 가 null 이면 전체)
+    // pattern 은 '%검색어%' (소문자, % _ \ 는 앞에 \ 를 붙여 글자 그대로 찾는다)
+    @Query("select p from Post p where (:board is null or p.board = :board) and ("
+            + " lower(p.title) like :pattern escape '\\'"
+            + " or lower(p.content) like :pattern escape '\\'"
+            + " or lower(coalesce(p.serviceName, '')) like :pattern escape '\\')"
+            + " order by p.createdAt desc, p.postId desc")
+    List<Post> search(@Param("board") PostBoard board, @Param("pattern") String pattern, Pageable pageable);
+
     // 조회수 +1 (동시에 여러 명이 봐도 빠지지 않도록 DB 에서 더한다)
     @Modifying
     @Query("update Post p set p.viewCount = p.viewCount + 1 where p.postId = :postId")
