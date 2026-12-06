@@ -2,12 +2,12 @@ package org.routineslim.domain.auth.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.routineslim.domain.auth.dto.LoginRequestDTO;
-import org.routineslim.domain.auth.dto.SignupRequestDTO;
-import org.routineslim.domain.auth.dto.SocialLoginRequestDTO;
+import org.routineslim.domain.auth.dto.*;
+import org.routineslim.domain.auth.service.AccountRecoveryService;
 import org.routineslim.domain.auth.service.AuthService;
 import org.routineslim.domain.auth.service.SocialLoginService;
 import org.routineslim.domain.subscription.service.PaymentCatchUpService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,6 +32,9 @@ public class AuthController {
 
     private final AuthService authService;
     private final SocialLoginService socialLoginService;
+
+    // 아이디 찾기 및 비밀번호 재설정 서비스
+    private final AccountRecoveryService accountRecoveryService;
 
     // 로그인 직후 밀린 청구 기록 채우기 (서버가 꺼져 있어 00:05 배치가 못 돈 날 대비, 회원마다 하루 한 번)
     private final PaymentCatchUpService paymentCatchUpService;
@@ -69,6 +72,36 @@ public class AuthController {
         UUID memberId = socialLoginService.socialLogin(socialLoginRequestDTO);
         paymentCatchUpService.catchUpOncePerDay(memberId);
         return memberId;
+    }
+
+    // 아이디 찾기
+    @PostMapping(value = "/find-id", produces = "application/json")
+    public String findMemberName(@RequestBody FindIdDTO dto) {
+
+        // 아이디 찾기 및 이메일 발송
+        String memberName = accountRecoveryService.findMemberName(dto);
+
+        // 일부를 가린 아이디를 JSON 문자열로 반환
+        return "\"" + memberName + "\"";
+    }
+
+    // 비밀번호 재설정 인증번호 발송
+    @PostMapping("/password/send-code")
+    public void sendCode(@RequestBody PasswordResetDTO dto) {
+        accountRecoveryService.sendCode(dto);
+    }
+
+    // 인증번호 확인
+    @PostMapping(value = "/password/verify-code", produces = "application/json")
+    public String verifyCode(@RequestBody PasswordResetDTO dto) {
+        String resetToken = accountRecoveryService.verifyCode(dto);
+        return "\"" + resetToken + "\"";
+    }
+
+    // 비밀번호 재설정
+    @PostMapping("/password/reset")
+    public void resetPassword(@RequestBody PasswordResetDTO dto) {
+        accountRecoveryService.resetPassword(dto);
     }
 
 //    // [JWT 로그인 - 이대수] 소셜 토큰 검증·회원 생성은 기존 socialLoginService 가 하고, 이어서 토큰을 발급한다

@@ -1,7 +1,9 @@
 package org.routineslim.domain.user.repository;
 
+import jakarta.persistence.LockModeType;
 import org.routineslim.domain.user.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -22,4 +24,19 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     // 탈퇴하지 않은 회원 조회
     Optional<User> findByMemberIdAndDeletedAtIsNull(UUID memberId);
+
+    // 아이디 찾기 - 이름과 이메일로 회원 조회
+    Optional<User> findByNameAndEmailAndDeletedAtIsNull(String name, String email);
+
+    // 비밀번호 재설정 - 아이디와 이메일로 회원 조회 및 쓰기 잠금
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<User> findByMemberNameAndEmailAndDeletedAtIsNull(String memberName, String email);
+
+    // 회원 UUID로 회원 조회 및 쓰기 잠금
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<User> findForUpdateByMemberIdAndDeletedAtIsNull(UUID memberId);
+
+    // 이메일로 회원 조회 및 쓰기 잠금
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<User> findForUpdateByEmailAndDeletedAtIsNull(String email);
 }

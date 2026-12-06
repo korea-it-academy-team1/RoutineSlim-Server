@@ -35,6 +35,10 @@ dependencies {
         // Firebase FCM 푸시 알림 전송
         implementation 'com.google.firebase:firebase-admin:9.7.0'
 
+
+        // 이메일 발송 (아이디 찾기 및 비밀번호 재설정)
+        implementation 'org.springframework.boot:spring-boot-starter-mail'
+
         // JWT 토큰 생성 및 검증
         implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
         runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
