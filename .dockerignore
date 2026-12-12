@@ -1,0 +1,9 @@
+# [배포 준비 - 권기쁨] 이미지에 넣지 않을 것: 로컬 빌드 결과, IDE 설정, 비밀 설정
+.git
+.gradle
+build
+.idea
+*.iml
+data
+src/main/resources/application-local.yml
+src/main/resources/db/database/TEST_DATA.sql
