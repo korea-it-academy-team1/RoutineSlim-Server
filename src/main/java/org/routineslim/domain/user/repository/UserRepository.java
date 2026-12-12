@@ -16,6 +16,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     // 로그인 - 아이디로 회원 조회
     Optional<User> findByMemberName(String memberName);
 
+    // 비밀번호 찾기 - 탈퇴하지 않은 회원을 아이디로 조회
+    Optional<User> findByMemberNameAndDeletedAtIsNull(String memberName);
+
     // 이메일 중복 여부 확인
     boolean existsByEmail(String email);
 

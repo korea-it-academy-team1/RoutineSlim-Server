@@ -154,19 +154,27 @@ public class AccountRecoveryServiceImpl implements AccountRecoveryService {
         String memberName = dto.getMemberName().trim();
         String email = dto.getEmail().trim();
 
-        // 아이디와 이메일로 회원 조회 및 쓰기 잠금
+        // 아이디로 탈퇴하지 않은 회원 조회
+        userRepository.findByMemberNameAndDeletedAtIsNull(memberName)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "존재하지 않는 아이디입니다."
+                ));
+
+        // 아이디와 이메일 일치 여부 확인 및 쓰기 잠금
         User user = userRepository
                 .findByMemberNameAndEmailAndDeletedAtIsNull(memberName, email)
-                .orElse(null);
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "등록된 이메일과 일치하지 않습니다."
+                ));
 
-        // 일치하는 회원이 없으면 종료
-        if (user == null) {
-            return;
-        }
-
-        // 소셜 로그인 회원이면 종료
+        // 소셜 로그인 회원 여부 확인
         if (socialAccountRepository.existsByMember(user)) {
-            return;
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "소셜 로그인 회원은 비밀번호를 재설정할 수 없습니다."
+            );
         }
 
         // 현재 시간
