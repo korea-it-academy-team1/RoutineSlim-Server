@@ -70,3 +70,9 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+// [배포 준비 - 권기쁨] 실행 jar(bootJar) 하나만 만든다.
+// 기본으로 -plain.jar 도 생겨서 Dockerfile 의 COPY build/libs/*.jar 가 파일 두 개를 만나 실패한다.
+tasks.named('jar') {
+	enabled = false
+}
