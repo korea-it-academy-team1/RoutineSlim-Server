@@ -33,7 +33,7 @@ dependencies {
         implementation 'com.google.api-client:google-api-client:2.8.1'
 
         // Firebase FCM 푸시 알림 전송
-        implementation 'com.google.firebase:firebase-admin:9.7.0'
+        implementation 'com.google.firebase:firebase-admin:9.11.0'
 
 
         // 이메일 발송 (아이디 찾기 및 비밀번호 재설정)
