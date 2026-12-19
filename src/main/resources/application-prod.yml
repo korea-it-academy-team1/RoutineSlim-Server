@@ -6,6 +6,10 @@ spring:
     password: ${DB_PASSWORD}
   jpa:
     show-sql: false
+    # [배포 DB(TiDB) 호환 - 권기쁨] TiDB 는 "for update of 별칭" 을 못 읽어서 잠금 쿼리가 실패한다 (TiDBDialect 주석 참고)
+    properties:
+      hibernate:
+        dialect: org.routineslim.global.config.TiDBDialect
 
 server:
   # Nginx 뒤에서 실행되므로 X-Forwarded-* 헤더를 신뢰한다
