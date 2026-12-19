@@ -99,5 +99,10 @@ groq:
   model: openai/gpt-oss-20b
 
 # 인증번호 해시처리
+# [메일 발송 - 권기쁨] Brevo 메일 API 키. 배포 서버(Render)처럼 메일 포트가 막힌 곳에서 쓴다.
+# 비워 두면 위의 Gmail SMTP 로 보낸다. 발신 주소는 MAIL_USERNAME 을 그대로 쓴다.
+brevo:
+  api-key: ${BREVO_API_KEY:}
+
 password-reset:
   secret: ${PASSWORD_RESET_SECRET:}
