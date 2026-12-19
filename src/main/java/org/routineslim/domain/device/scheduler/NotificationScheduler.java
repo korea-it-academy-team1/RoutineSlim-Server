@@ -35,8 +35,8 @@ public class NotificationScheduler {
 
         log.info("오늘 결제 알림 대상 구독 수: {}", targetCount);
 
-//        // 결제 예정 알림 발송
-//        notificationService.sendPaymentNotifications(today);
+//        결제 예정 알림 발송
+          notificationService.sendPaymentNotifications(today);
     }
 
 }
