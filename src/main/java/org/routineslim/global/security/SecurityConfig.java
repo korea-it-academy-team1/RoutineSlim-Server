@@ -1,5 +1,6 @@
 package org.routineslim.global.security;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -11,6 +12,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /*
@@ -20,6 +23,10 @@ import java.util.List;
  */
 @Configuration
 public class SecurityConfig {
+
+    // [배포 CORS - 권기쁨] 배포한 웹·앱 주소 (쉼표로 구분). 없으면 localhost 개발 주소만 허용
+    @Value("${CORS_ALLOWED_ORIGINS:}")
+    private String corsAllowedOrigins;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
@@ -85,10 +92,18 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOrigins(List.of(
+        List<String> origins = new ArrayList<>(List.of(
                 "http://localhost:8081",   // Expo 웹 개발 서버 (RoutineSlim-App)
                 "http://localhost:5173"    // Vite 개발 서버 (RoutineSlim-Web)
         ));
+        // [배포 CORS - 권기쁨] 배포한 웹·앱 주소는 코드 대신 환경 변수 CORS_ALLOWED_ORIGINS 에 쉼표로 넣는다
+        // 예) https://routineslim-web.vercel.app,https://routineslim-app.vercel.app
+        Arrays.stream(corsAllowedOrigins.split(","))
+                .map(String::trim)
+                .map(origin -> origin.replaceAll("/+$", ""))
+                .filter(origin -> !origin.isEmpty())
+                .forEach(origins::add);
+        config.setAllowedOrigins(origins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 
         // [JWT 로그인 - 이대수] 토큰을 보내는 Authorization 헤더 허용
