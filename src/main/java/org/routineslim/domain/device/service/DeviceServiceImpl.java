@@ -1,3 +1,4 @@
+
 package org.routineslim.domain.device.service;
 
 import lombok.RequiredArgsConstructor;
@@ -14,10 +15,9 @@ import java.util.UUID;
 @Service
 @Slf4j
 @Transactional
-public class DeviceServiceImpl implements DeviceService{
+public class DeviceServiceImpl implements DeviceService {
 
     private final DeviceRepository deviceRepository;
-
 
     // FCM 토큰 등록 및 갱신
     @Override
@@ -43,9 +43,21 @@ public class DeviceServiceImpl implements DeviceService{
 
         if (device != null) {
 
-            // 다른 회원의 토큰이면 등록 차단
+            // 다른 회원에게 등록된 기기인지 확인
             if (!device.getMemberId().equals(memberId)) {
-                throw new IllegalStateException("다른 회원에게 등록된 기기입니다.");
+
+                // 기존 회원의 알림이 활성화되어 있으면 등록 차단
+                if (!Boolean.FALSE.equals(device.getNotificationEnabled())) {
+                    throw new IllegalStateException("다른 회원에게 등록된 기기입니다.");
+                }
+
+                // 다른 회원의 알림 수신 해제 요청은 차단
+                if (!notificationEnabled) {
+                    throw new IllegalStateException("다른 회원의 기기 설정은 변경할 수 없습니다.");
+                }
+
+                // 기존 회원의 알림이 비활성화된 경우 회원 변경
+                device.setMemberId(memberId);
             }
 
             // 기존 기기의 알림 설정 수정
@@ -63,6 +75,5 @@ public class DeviceServiceImpl implements DeviceService{
 
         // DB 저장
         deviceRepository.save(device);
-
     }
 }
