@@ -152,12 +152,15 @@ public class NotificationServiceImpl implements NotificationService {
             List<Device> devices  = getNotificationDevices(memberId);
 
             // 알림 제목 생성
-            String title = "RoutineSlim 결제 알림";
+            String title = subscription.getName() + " 결제 예정 알림";
 
             // 알림 내용 생성
-            String body = "결제 예정일은 "
-                    + subscription.getNextBillingDate()
-                    + "입니다.";
+            String body = "결제 예정 금액: "
+                    + String.format("%,d", subscription.getAmount())
+                    + ("KRW".equals(subscription.getCurrency())
+                    ? "원" : " " + subscription.getCurrency())
+                    + "\n결제 예정일: "
+                    + subscription.getNextBillingDate();
 
             // 회원이 등록한 기기에 알림 발송
             for (Device  device  : devices) {
