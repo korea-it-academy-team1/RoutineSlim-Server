@@ -1,1 +1,9 @@
+// Render 빌드에서 Gradle 플러그인 저장소가 Maven Central 로 넘기는 요청이 429 로 막혀, 구글이 운영하는 복사본에서 먼저 받는다
+pluginManagement {
+	repositories {
+		maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+		gradlePluginPortal()
+	}
+}
+
 rootProject.name = 'RoutineSlim-Server'
