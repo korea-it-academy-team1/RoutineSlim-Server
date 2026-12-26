@@ -167,4 +167,45 @@ class ChatbotServiceImplTest {
         // 채팅 기록 서비스가 호출되지 않았는지 확인
         verifyNoInteractions(chatHistoryService);
     }
+
+    // 답변의 굵은 글씨 표시(**)는 화면과 채팅 기록 모두에서 빠진다
+    @Test
+    void testRemoveBoldMarks() {
+
+        ChatHistoryService chatHistoryService =
+                mock(ChatHistoryService.class);
+
+        WebClient webClient = WebClient.builder()
+                .exchangeFunction(request ->
+                        Mono.just(
+                                ClientResponse.create(HttpStatus.OK)
+                                        .header("Content-Type", "application/json")
+                                        .body("{\"choices\":[{\"message\":{\"role\":\"assistant\","
+                                                + "\"content\":\"**정리 목록**에서 확인할 수 있어요.\"}}]}")
+                                        .build()
+                        )
+                )
+                .build();
+
+        ChatbotServiceImpl chatbotService =
+                new ChatbotServiceImpl(webClient, chatHistoryService);
+
+        ReflectionTestUtils.setField(chatbotService, "apiKey", "test-key");
+        ReflectionTestUtils.setField(chatbotService, "apiUrl", "http://localhost/mock");
+        ReflectionTestUtils.setField(chatbotService, "model", "openai/gpt-oss-20b");
+
+        UUID memberId = UUID.randomUUID();
+        ChatRequestDTO request = new ChatRequestDTO(
+                "openai/gpt-oss-20b",
+                List.of(new MessageDTO("user", "정리 목록은 뭐야?")),
+                0.2
+        );
+
+        String answer = chatbotService.ask(request, memberId)
+                .getChoices().get(0).getMessage().getContent();
+
+        assertEquals("정리 목록에서 확인할 수 있어요.", answer);
+        verify(chatHistoryService).saveMemberChat(
+                memberId, "정리 목록은 뭐야?", "정리 목록에서 확인할 수 있어요.");
+    }
 }

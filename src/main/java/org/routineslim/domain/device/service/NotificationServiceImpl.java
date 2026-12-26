@@ -154,10 +154,8 @@ public class NotificationServiceImpl implements NotificationService {
             // 알림 제목 생성
             String title = "RoutineSlim 결제 알림";
 
-            // 알림 내용 생성
-            String body = "결제 예정일은 "
-                    + subscription.getNextBillingDate()
-                    + "입니다.";
+            // 알림 내용 생성 (예: 넷플릭스 17,000원, 12월 28일 결제 예정입니다.)
+            String body = paymentMessage(subscription);
 
             // 회원이 등록한 기기에 알림 발송
             for (Device  device  : devices) {
@@ -213,6 +211,19 @@ public class NotificationServiceImpl implements NotificationService {
                 notificationDeliveryService.markAsSent(deliveryId);
             }
         }
+    }
+
+    // 어떤 구독이 언제 얼마 결제되는지 알려 주는 문구
+    private String paymentMessage(Subscription subscription) {
+        String amount = String.format("%,d", subscription.getAmount());
+        LocalDate billingDate = subscription.getNextBillingDate();
+
+        return subscription.getName() + " "
+                + ("KRW".equals(subscription.getCurrency())
+                        ? amount + "원"
+                        : amount + " " + subscription.getCurrency())
+                + ", " + billingDate.getMonthValue() + "월 "
+                + billingDate.getDayOfMonth() + "일 결제 예정입니다.";
     }
 
     // 회원의 알림 수신 가능 기기 조회

@@ -63,6 +63,9 @@ class NotificationServiceTest {
         when(subscription.getId()).thenReturn(subscriptionId);
         when(subscription.getMemberId()).thenReturn(memberId);
         when(subscription.getNextBillingDate()).thenReturn(billingDate);
+        when(subscription.getName()).thenReturn("넷플릭스");
+        when(subscription.getAmount()).thenReturn(17000);
+        when(subscription.getCurrency()).thenReturn("KRW");
 
         // 3. 테스트용 기기 객체 생성
         Device device = Device.builder()
@@ -113,7 +116,7 @@ class NotificationServiceTest {
                 .sendPushNotification(
                         eq("test-fcm-token"),
                         eq("RoutineSlim 결제 알림"),
-                        eq("결제 예정일은 2026-11-25입니다.")
+                        eq("넷플릭스 17,000원, 11월 25일 결제 예정입니다.")
                 );
 
         // 11. SENT 상태 변경 확인
@@ -141,6 +144,9 @@ class NotificationServiceTest {
         when(subscription.getId()).thenReturn(subscriptionId);
         when(subscription.getMemberId()).thenReturn(memberId);
         when(subscription.getNextBillingDate()).thenReturn(billingDate);
+        when(subscription.getName()).thenReturn("넷플릭스");
+        when(subscription.getAmount()).thenReturn(17000);
+        when(subscription.getCurrency()).thenReturn("KRW");
 
         // 3. 테스트용 기기 객체 생성
         Device device = Device.builder()
@@ -203,6 +209,9 @@ class NotificationServiceTest {
         when(subscription.getId()).thenReturn(subscriptionId);
         when(subscription.getMemberId()).thenReturn(memberId);
         when(subscription.getNextBillingDate()).thenReturn(billingDate);
+        when(subscription.getName()).thenReturn("넷플릭스");
+        when(subscription.getAmount()).thenReturn(17000);
+        when(subscription.getCurrency()).thenReturn("KRW");
 
         // 3. 테스트용 기기 생성
         Device device = Device.builder()
