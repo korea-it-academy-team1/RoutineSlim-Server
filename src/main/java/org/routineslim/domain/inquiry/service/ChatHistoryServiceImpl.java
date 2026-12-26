@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -20,6 +21,7 @@ import java.util.UUID;
 public class ChatHistoryServiceImpl implements ChatHistoryService{
 
     private final ChatHistoryRepository chatHistoryRepository;
+    private final Clock clock; // 한국 시간 (TimeConfig)
 
     // 로그인 회원의 채팅 기록 저장
     @Override
@@ -29,7 +31,7 @@ public class ChatHistoryServiceImpl implements ChatHistoryService{
                 .memberId(memberId)
                 .question(question)
                 .answer(answer)
-                .createdAt(LocalDateTime.now())
+                .createdAt(LocalDateTime.now(clock))
                 .build();
 
         chatHistoryRepository.save(chatHistory);
